@@ -127,7 +127,7 @@
     try { localStorage.setItem('pevot_lang', lang); } catch (e) {}  // same key as PEVOT's pages
   }
   var saved = null;
-  try { saved = localStorage.getItem('pevot_lang'); } catch (e) {}
+  try { saved = new URLSearchParams(location.search).get('lang'); if (saved !== 'ar' && saved !== 'en') saved = localStorage.getItem('pevot_lang'); } catch (e) {}
   set(saved || ((navigator.language || '').slice(0, 2) === 'ar' ? 'ar' : 'en'));
   btn.addEventListener('click', function () { set(html.lang === 'ar' ? 'en' : 'ar'); });
 })();
