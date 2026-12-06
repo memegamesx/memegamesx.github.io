@@ -1,0 +1,47 @@
+name: Weekly analytics fetch
+
+# Runs before the Sunday 10:39 Riyadh report. Output is a short-lived
+# workflow artifact (not committed, not served on the site).
+on:
+  schedule:
+    - cron: "17 6 * * 0" # Sunday 06:17 UTC = 09:17 Riyadh
+  workflow_dispatch:
+    inputs:
+      create_asc_requests:
+        description: "One-time: create App Store Connect ONGOING analytics report requests for apps that have none"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _analytics
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyjwt[crypto]==2.9.0"
+      - name: Fetch YouTube + App Store Connect
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER }}
+          ASC_CREATE_REQUESTS: ${{ inputs.create_asc_requests && '1' || '0' }}
+          OUT: analytics.json
+        run: python _analytics/fetch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-analytics
+          path: analytics.json
+          retention-days: 8
