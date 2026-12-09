@@ -1,7 +1,7 @@
-// Tags App Store links with the visitor's source (?src=ig / ?src=yt) so
+// Tags App Store links with the visitor's source (?src=ig / ?src=yt / ?src=share) so
 // App Store Connect > Campaigns shows ig-tnt, yt-pevot, etc. Default stays site-*.
 (function () {
-  var ok = { ig: 1, yt: 1 }, src = null;
+  var ok = { ig: 1, yt: 1, share: 1 }, src = null;
   try {
     var q = new URLSearchParams(location.search).get('src');
     if (q && ok[q]) sessionStorage.setItem('mg_src', q);
